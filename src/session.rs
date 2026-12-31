@@ -333,6 +333,10 @@ impl Session {
             ..QueryRequest::default()
         };
         match host.query(caller, &request) {
+            // The protocol can't say that a list is incomplete; an empty one would be a lie.
+            Ok(r) if r.partial && r.results.is_empty() => {
+                "501 The search took too long, narrow it down.\r\n".into()
+            }
             Ok(response) => self.render(&response),
             Err(e) => format!("501 {e}\r\n"),
         }
